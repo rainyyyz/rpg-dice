@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { DiceSelector } from './components/DiceSelector';
+import { RollHistory } from './components/RollHistory';
 import { RollResult } from './components/RollResult';
 import { dieLabel, rollDie, type DieSides, type RandomSource, type Roll } from './lib/dice';
+import { loadHistory, addRoll, clearHistory } from './lib/history';
 
 interface AppProps {
   /** Fonte de aleatoriedade; substituível em testes. */
@@ -11,9 +13,12 @@ interface AppProps {
 export function App({ random }: AppProps) {
   const [selected, setSelected] = useState<DieSides>(20);
   const [roll, setRoll] = useState<Roll | null>(null);
+  const [history, setHistory] = useState(loadHistory);
 
   function handleRoll() {
-    setRoll(rollDie(selected, random));
+    const result = rollDie(selected, random);
+    setRoll(result);
+    setHistory(addRoll(history.entries, result));
   }
 
   return (
@@ -33,6 +38,10 @@ export function App({ random }: AppProps) {
 
         <div className="panel">
           <RollResult roll={roll} />
+        </div>
+
+        <div className="panel panel-wide">
+          <RollHistory {...history} onClear={() => setHistory(clearHistory(history.entries))} />
         </div>
       </main>
     </div>

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 
 describe('App', () => {
@@ -54,4 +54,38 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Rolar D20' }));
     expect(screen.getByRole('status')).toHaveTextContent('valor mínimo');
   });
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  localStorage.clear();
+});
+
+it('restaura o histórico em ordem e mantém a limpeza ao reabrir', async () => {
+  const user = userEvent.setup();
+  const first = render(<App random={() => 0} />);
+  await user.click(screen.getByText('Rolar D20'));
+  await user.click(screen.getByRole('radio', { name: 'D6' }));
+  await user.click(screen.getByText('Rolar D6'));
+  first.unmount();
+  const next = render(<App />);
+  const items = screen.getAllByRole('listitem');
+  expect(items[0]).toHaveTextContent('D6');
+  expect(items[1]).toHaveTextContent('D20');
+  await user.click(screen.getByText('Limpar'));
+  next.unmount();
+  render(<App />);
+  expect(screen.getByText('Limpar')).toBeDisabled();
+});
+
+it('continua rolando sem espaço e preserva o histórico se a limpeza falhar', async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error(); });
+  await user.click(screen.getByText('Rolar D20'));
+  expect(screen.getByRole('alert')).toHaveTextContent('não salvo');
+  vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => { throw new Error(); });
+  await user.click(screen.getByText('Limpar'));
+  expect(screen.getByRole('alert')).toHaveTextContent('limpar');
+  expect(screen.getByText('1 rolagem')).toBeInTheDocument();
 });
