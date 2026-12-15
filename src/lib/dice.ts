@@ -35,3 +35,15 @@ export function rollDie(sides: DieSides, random: RandomSource = Math.random): Ro
 
   return { sides, value: Math.floor(sample * sides) + 1 };
 }
+
+export const MAX_DICE = 100;
+
+/** Rola dados de mesmo tipo e mantém a ordem dos resultados para exibição. */
+export function rollDice(sides: DieSides, count: number, random: RandomSource = Math.random) {
+  if (!Number.isInteger(count) || count < 1 || count > MAX_DICE) {
+    throw new RangeError(`Escolha entre 1 e ${MAX_DICE} dados.`);
+  }
+
+  const values = Array.from({ length: count }, () => rollDie(sides, random).value);
+  return { sides, values, total: values.reduce((sum, value) => sum + value, 0) };
+}
