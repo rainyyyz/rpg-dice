@@ -1,4 +1,4 @@
-import { DICE_SIDES, MAX_DICE, type DiceRoll, type DieSides, type Roll } from './dice';
+import { isDieSides, MAX_DICE, type DiceRoll, type DieSides, type Roll } from './dice';
 
 /**
  * Entrada do histórico de rolagens.
@@ -39,7 +39,7 @@ function validValues(values: unknown, total: unknown, sides: DieSides): boolean 
 function valid(item: unknown): item is RollHistoryEntry {
   if (!item || typeof item !== 'object') return false;
   const { id, sides, value, values, rolledAt } = item as RollHistoryEntry;
-  return typeof id === 'string' && id.length > 0 && DICE_SIDES.includes(sides)
+  return typeof id === 'string' && id.length > 0 && isDieSides(sides)
     && (values === undefined ? validFace(value, sides) : validValues(values, value, sides))
     && Number.isSafeInteger(rolledAt) && rolledAt >= 0 && rolledAt <= 8.64e15;
 }

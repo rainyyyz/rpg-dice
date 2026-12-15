@@ -1,7 +1,8 @@
 /** Quantidade de faces de cada dado disponível, em ordem crescente. */
 export const DICE_SIDES = [4, 6, 8, 10, 12, 20, 100] as const;
 
-export type DieSides = (typeof DICE_SIDES)[number];
+export type DieSides = number;
+export const MAX_SIDES = 1_000_000;
 
 /** Fonte de aleatoriedade: devolve um número em [0, 1), como `Math.random`. */
 export type RandomSource = () => number;
@@ -16,7 +17,7 @@ export function dieLabel(sides: DieSides): string {
 }
 
 export function isDieSides(value: number): value is DieSides {
-  return (DICE_SIDES as readonly number[]).includes(value);
+  return Number.isInteger(value) && value >= 2 && value <= MAX_SIDES;
 }
 
 /**

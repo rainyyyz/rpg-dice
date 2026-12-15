@@ -5,6 +5,7 @@ Simulador de dados para RPG de mesa, feito em React e TypeScript.
 ## Funcionalidades
 
 - Seleção entre os dados D4, D6, D8, D10, D12, D20 e D100.
+- Em **Outro**, digite de 2 a 1.000.000 de faces para rolar dados personalizados, inclusive em grupos como 3d7.
 - Rolagem de 1 a 100 dados do mesmo tipo de uma vez. A quantidade é escolhida com os botões de mais e de menos ou digitada no campo; valores fora do intervalo são ajustados para o limite.
 - Botão de rolagem que nomeia a rolagem escolhida: "Rolar D20" para um dado e a notação de RPG, como "Rolar 3d6", para vários.
 - Exibição do resultado. Com um dado, indica o valor máximo e o valor mínimo. Com vários, destaca a soma e lista cada resultado na ordem da rolagem, em uma área que rola dentro do painel para não deslocar o restante da página.

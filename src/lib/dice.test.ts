@@ -17,7 +17,7 @@ describe('dieLabel', () => {
 describe('isDieSides', () => {
   it('reconhece apenas os dados suportados', () => {
     expect(isDieSides(12)).toBe(true);
-    expect(isDieSides(7)).toBe(false);
+    expect(isDieSides(7)).toBe(true);
   });
 });
 
@@ -45,7 +45,7 @@ describe('rollDie', () => {
   });
 
   it('rejeita um dado não suportado', () => {
-    expect(() => rollDie(7 as DieSides)).toThrow(RangeError);
+    expect(() => rollDie(1 as DieSides)).toThrow(RangeError);
   });
 
   it.each([1, -0.1, Number.NaN])('rejeita uma fonte fora de [0, 1): %s', (sample) => {

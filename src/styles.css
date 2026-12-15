@@ -255,3 +255,23 @@ p {
     padding: 24px;
   }
 }
+
+.custom-sides {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.custom-sides input {
+  min-width: 0;
+  padding: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  border: 1px solid var(--border);
+}
+
+.roll-button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}

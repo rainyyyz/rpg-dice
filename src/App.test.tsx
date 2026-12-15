@@ -89,3 +89,32 @@ it('continua rolando sem espaço e preserva o histórico se a limpeza falhar', a
   expect(screen.getByRole('alert')).toHaveTextContent('limpar');
   expect(screen.getByText('1 rolagem')).toBeInTheDocument();
 });
+
+it('rola 3d7 e recupera o resultado do histórico', async () => {
+  const user = userEvent.setup();
+  const app = render(<App random={() => 0.999} />);
+  await user.click(screen.getByRole('radio', { name: 'Outro' }));
+  await user.type(screen.getByLabelText('Número de faces'), '7');
+  const count = screen.getByRole('spinbutton', { name: 'Quantidade de dados' });
+  await user.clear(count);
+  await user.type(count, '3');
+  await user.click(screen.getByRole('button', { name: 'Rolar 3d7' }));
+  expect(screen.getByTestId('roll-value')).toHaveTextContent('21');
+  app.unmount();
+  render(<App />);
+  expect(screen.getByRole('listitem')).toHaveTextContent('3d7');
+});
+
+it('bloqueia faces inválidas e permite voltar ao D6', async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(screen.getByRole('radio', { name: 'Outro' }));
+  const field = screen.getByLabelText('Número de faces');
+  for (const value of ['', '1', '2.5', '1000001', '-3', '1e3']) {
+    await user.clear(field);
+    if (value) await user.type(field, value);
+    expect(screen.getByRole('button', { name: 'Rolar dados' })).toBeDisabled();
+  }
+  await user.click(screen.getByRole('radio', { name: 'D6' }));
+  expect(screen.getByRole('button', { name: 'Rolar D6' })).toBeEnabled();
+});
