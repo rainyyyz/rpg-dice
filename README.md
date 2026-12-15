@@ -59,10 +59,13 @@ rpg-dice/
     ├── styles.css
     ├── components/
     │   ├── DiceSelector.tsx
+    │   ├── RollHistory.css
+    │   ├── RollHistory.tsx
     │   └── RollResult.tsx
     ├── lib/
     │   ├── dice.ts
-    │   └── dice.test.ts
+    │   ├── dice.test.ts
+    │   └── history.ts
     └── test/
         └── setup.ts
 ```
@@ -89,7 +92,7 @@ npm test
 
 ## Roteiro
 
-- Histórico de rolagens: estrutura visual em desenvolvimento no branch `feature/roll-history`; a persistência do histórico vem em seguida.
+- Histórico de rolagens: a estrutura visual existe (`RollHistory`), ainda sem dados. Faltam a persistência, a lógica de armazenamento, o tratamento de erros e os testes.
 - Rolagem de múltiplos dados de uma vez (por exemplo, 3d6): não iniciado.
 - Modificadores aplicados ao resultado (por exemplo, 1d20+5): não iniciado.
 
