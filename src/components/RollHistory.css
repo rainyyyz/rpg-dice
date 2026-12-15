@@ -107,3 +107,38 @@
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
+
+/* A notação 3d6 usa "d" minúsculo, ao contrário do rótulo D20. */
+.history-notation {
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.history-values {
+  grid-column: 1 / -1;
+  min-width: 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.history-values-label {
+  font-weight: 600;
+}
+
+.history-values summary {
+  width: fit-content;
+  padding: 4px 0;
+  cursor: pointer;
+}
+
+.history-values summary:focus-visible {
+  outline: 2px solid var(--border);
+  outline-offset: 2px;
+}
+
+/* Colunas laterais de largura fixa: as somas ficam alinhadas entre linhas. */
+.history-item {
+  grid-template-columns: 4.75rem minmax(0, 1fr) 4.75rem;
+}

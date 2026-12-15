@@ -47,3 +47,14 @@ export function rollDice(sides: DieSides, count: number, random: RandomSource = 
   const values = Array.from({ length: count }, () => rollDie(sides, random).value);
   return { sides, values, total: values.reduce((sum, value) => sum + value, 0) };
 }
+
+/** Resultado de `rollDice`: faces, valores individuais na ordem da rolagem e soma. */
+export type DiceRoll = ReturnType<typeof rollDice>;
+
+/**
+ * Nome da rolagem para exibição: `D20` para um dado e a notação
+ * convencional de RPG (`3d6`) para vários.
+ */
+export function rollNotation(sides: DieSides, count: number): string {
+  return count === 1 ? dieLabel(sides) : `${count}d${sides}`;
+}

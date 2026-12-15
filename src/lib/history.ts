@@ -1,4 +1,4 @@
-import { DICE_SIDES, type DieSides, type Roll } from './dice';
+import { DICE_SIDES, MAX_DICE, type DiceRoll, type DieSides, type Roll } from './dice';
 
 /**
  * Entrada do histórico de rolagens.
@@ -6,7 +6,13 @@ import { DICE_SIDES, type DieSides, type Roll } from './dice';
 export interface RollHistoryEntry {
   id: string;
   sides: DieSides;
+  /** Resultado da rolagem. Em rolagens de vários dados, a soma. */
   value: number;
+  /**
+   * Resultados individuais, na ordem da rolagem. Presente apenas em rolagens
+   * de mais de um dado; entradas antigas e rolagens simples não têm o campo.
+   */
+  values?: number[];
   /** Momento da rolagem em milissegundos desde a época (epoch ms). */
   rolledAt: number;
 }
@@ -19,11 +25,22 @@ interface HistoryState {
   error: string | null;
 }
 
+function validFace(value: unknown, sides: DieSides): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= sides;
+}
+
+/** Rolagem múltipla: de 2 a MAX_DICE faces válidas cuja soma confere com `total`. */
+function validValues(values: unknown, total: unknown, sides: DieSides): boolean {
+  return Array.isArray(values) && values.length >= 2 && values.length <= MAX_DICE
+    && values.every((value) => validFace(value, sides))
+    && total === values.reduce((sum: number, value: number) => sum + value, 0);
+}
+
 function valid(item: unknown): item is RollHistoryEntry {
   if (!item || typeof item !== 'object') return false;
-  const { id, sides, value, rolledAt } = item as RollHistoryEntry;
+  const { id, sides, value, values, rolledAt } = item as RollHistoryEntry;
   return typeof id === 'string' && id.length > 0 && DICE_SIDES.includes(sides)
-    && Number.isInteger(value) && value >= 1 && value <= sides
+    && (values === undefined ? validFace(value, sides) : validValues(values, value, sides))
     && Number.isSafeInteger(rolledAt) && rolledAt >= 0 && rolledAt <= 8.64e15;
 }
 
@@ -46,10 +63,21 @@ export function loadHistory(): HistoryState {
   }
 }
 
-export function addRoll(previous: RollHistoryEntry[], roll: Roll): HistoryState {
+/**
+ * Converte o resultado para o formato salvo. Um único dado mantém o formato
+ * original (`value`), para continuar compatível com os históricos antigos.
+ */
+function toStored(roll: Roll | DiceRoll): Pick<RollHistoryEntry, 'sides' | 'value' | 'values'> {
+  if (!('values' in roll)) return { sides: roll.sides, value: roll.value };
+  const [first] = roll.values;
+  if (roll.values.length === 1 && first !== undefined) return { sides: roll.sides, value: first };
+  return { sides: roll.sides, value: roll.total, values: [...roll.values] };
+}
+
+export function addRoll(previous: RollHistoryEntry[], roll: Roll | DiceRoll): HistoryState {
   const rolledAt = Date.now();
   const id = crypto.randomUUID?.() ?? String(rolledAt) + '-' + Math.random();
-  const entries = [{ ...roll, rolledAt, id }, ...previous].slice(0, LIMIT);
+  const entries = [{ ...toStored(roll), rolledAt, id }, ...previous].slice(0, LIMIT);
   try {
     localStorage.setItem(KEY, JSON.stringify(entries));
     return { entries, error: null };
