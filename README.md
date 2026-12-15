@@ -7,6 +7,7 @@ Simulador de dados para RPG de mesa, feito em React e TypeScript.
 - Seleção entre os dados D4, D6, D8, D10, D12, D20 e D100.
 - Botão de rolagem que nomeia o dado escolhido (por exemplo, "Rolar D20").
 - Exibição do resultado com indicação de valor máximo e de valor mínimo.
+- Histórico das últimas 100 rolagens, da mais recente à mais antiga. Fica neste navegador e pode ser apagado em **Limpar**. Se o armazenamento estiver bloqueado, as rolagens continuam disponíveis na aba até recarregar.
 - Layout responsivo, em coluna única no celular e em duas colunas a partir de 720 px.
 - Tema claro e escuro automático, seguindo `prefers-color-scheme`.
 - Seleção do dado acessível pelo teclado, com `fieldset`, `legend` e um grupo de botões de rádio, além de estilos de foco visíveis. O resultado é anunciado por leitores de tela através de uma região `role="status"` com `aria-live="polite"`.
@@ -65,6 +66,7 @@ rpg-dice/
     ├── lib/
     │   ├── dice.ts
     │   ├── dice.test.ts
+    │   ├── history.test.ts
     │   └── history.ts
     └── test/
         └── setup.ts
@@ -92,7 +94,6 @@ npm test
 
 ## Roteiro
 
-- Histórico de rolagens: a estrutura visual existe (`RollHistory`), ainda sem dados. Faltam a persistência, a lógica de armazenamento, o tratamento de erros e os testes.
 - Rolagem de múltiplos dados de uma vez (por exemplo, 3d6): não iniciado.
 - Modificadores aplicados ao resultado (por exemplo, 1d20+5): não iniciado.
 

@@ -3,14 +3,7 @@ import { DiceSelector } from './components/DiceSelector';
 import { RollHistory } from './components/RollHistory';
 import { RollResult } from './components/RollResult';
 import { dieLabel, rollDie, type DieSides, type RandomSource, type Roll } from './lib/dice';
-import type { RollHistoryEntry } from './lib/history';
-
-/**
- * O histórico ainda não tem armazenamento: a lista fica vazia até a
- * persistência ser implementada. Quando existir, basta passar as entradas
- * reais, `onClear` e `error` para o componente `RollHistory`.
- */
-const HISTORY_PLACEHOLDER: readonly RollHistoryEntry[] = [];
+import { loadHistory, addRoll, clearHistory } from './lib/history';
 
 interface AppProps {
   /** Fonte de aleatoriedade; substituível em testes. */
@@ -20,9 +13,12 @@ interface AppProps {
 export function App({ random }: AppProps) {
   const [selected, setSelected] = useState<DieSides>(20);
   const [roll, setRoll] = useState<Roll | null>(null);
+  const [history, setHistory] = useState(loadHistory);
 
   function handleRoll() {
-    setRoll(rollDie(selected, random));
+    const result = rollDie(selected, random);
+    setRoll(result);
+    setHistory(addRoll(history.entries, result));
   }
 
   return (
@@ -45,7 +41,7 @@ export function App({ random }: AppProps) {
         </div>
 
         <div className="panel panel-wide">
-          <RollHistory entries={HISTORY_PLACEHOLDER} />
+          <RollHistory {...history} onClear={() => setHistory(clearHistory(history.entries))} />
         </div>
       </main>
     </div>
