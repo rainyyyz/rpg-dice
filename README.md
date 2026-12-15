@@ -5,12 +5,13 @@ Simulador de dados para RPG de mesa, feito em React e TypeScript.
 ## Funcionalidades
 
 - Seleção entre os dados D4, D6, D8, D10, D12, D20 e D100.
-- Botão de rolagem que nomeia o dado escolhido (por exemplo, "Rolar D20").
-- Exibição do resultado com indicação de valor máximo e de valor mínimo.
-- Histórico das últimas 100 rolagens, da mais recente à mais antiga. Fica neste navegador e pode ser apagado em **Limpar**. Se o armazenamento estiver bloqueado, as rolagens continuam disponíveis na aba até recarregar.
+- Rolagem de 1 a 100 dados do mesmo tipo de uma vez. A quantidade é escolhida com os botões de mais e de menos ou digitada no campo; valores fora do intervalo são ajustados para o limite.
+- Botão de rolagem que nomeia a rolagem escolhida: "Rolar D20" para um dado e a notação de RPG, como "Rolar 3d6", para vários.
+- Exibição do resultado. Com um dado, indica o valor máximo e o valor mínimo. Com vários, destaca a soma e lista cada resultado na ordem da rolagem, em uma área que rola dentro do painel para não deslocar o restante da página.
+- Histórico das últimas 100 rolagens, da mais recente à mais antiga. Rolagens múltiplas mostram a notação (3d6), a soma e os resultados individuais, que ficam recolhidos quando passam de 12 dados. Históricos salvos por versões anteriores continuam sendo carregados. Fica neste navegador e pode ser apagado em **Limpar**. Se o armazenamento estiver bloqueado, as rolagens continuam disponíveis na aba até recarregar.
 - Layout responsivo, em coluna única no celular e em duas colunas a partir de 720 px.
 - Tema claro e escuro automático, seguindo `prefers-color-scheme`.
-- Seleção do dado acessível pelo teclado, com `fieldset`, `legend` e um grupo de botões de rádio, além de estilos de foco visíveis. O resultado é anunciado por leitores de tela através de uma região `role="status"` com `aria-live="polite"`.
+- Seleção do dado acessível pelo teclado, com `fieldset`, `legend` e um grupo de botões de rádio, além de estilos de foco visíveis. O resultado é anunciado por leitores de tela através de uma região `role="status"` com `aria-live="polite"`; em rolagens múltiplas, só a soma é anunciada, e a lista de resultados individuais pode ser percorrida em seguida.
 
 ## Tecnologias
 
@@ -56,18 +57,24 @@ rpg-dice/
 └── src/
     ├── App.tsx
     ├── App.test.tsx
+    ├── App.multiple.test.tsx
     ├── main.tsx
     ├── styles.css
     ├── components/
     │   ├── DiceSelector.tsx
+    │   ├── QuantitySelector.css
+    │   ├── QuantitySelector.test.tsx
+    │   ├── QuantitySelector.tsx
     │   ├── RollHistory.css
     │   ├── RollHistory.tsx
     │   └── RollResult.tsx
     ├── lib/
     │   ├── dice.ts
     │   ├── dice.test.ts
+    │   ├── history.multiple.test.ts
     │   ├── history.test.ts
-    │   └── history.ts
+    │   ├── history.ts
+    │   └── multipleDice.test.ts
     └── test/
         └── setup.ts
 ```
@@ -94,7 +101,7 @@ npm test
 
 ## Roteiro
 
-- Rolagem de múltiplos dados de uma vez (por exemplo, 3d6): não iniciado.
+- Rolagem de múltiplos dados de uma vez (por exemplo, 3d6): concluído, com lógica, interface e histórico.
 - Modificadores aplicados ao resultado (por exemplo, 1d20+5): não iniciado.
 
 ## Como contribuir

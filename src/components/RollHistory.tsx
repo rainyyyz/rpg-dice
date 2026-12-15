@@ -1,5 +1,5 @@
 import './RollHistory.css';
-import { dieLabel } from '../lib/dice';
+import { rollNotation } from '../lib/dice';
 import type { RollHistoryEntry } from '../lib/history';
 
 interface RollHistoryProps {
@@ -7,6 +7,28 @@ interface RollHistoryProps {
   entries: readonly RollHistoryEntry[];
   onClear?: () => void;
   error?: string | null;
+}
+
+/** Acima deste número de dados, os resultados individuais ficam recolhidos. */
+const INLINE_VALUES_LIMIT = 12;
+
+function HistoryValues({ values }: { values: readonly number[] }) {
+  const list = values.join(', ');
+
+  if (values.length <= INLINE_VALUES_LIMIT) {
+    return (
+      <p className="history-values">
+        <span className="history-values-label">Resultados:</span> {list}
+      </p>
+    );
+  }
+
+  return (
+    <details className="history-values">
+      <summary>Ver os {values.length} resultados</summary>
+      <p>{list}</p>
+    </details>
+  );
 }
 
 function entryCountLabel(count: number): string {
@@ -45,11 +67,17 @@ export function RollHistory({ entries, onClear, error }: RollHistoryProps) {
         <ol className="history-list">
           {entries.map((entry) => {
             const rolledAt = new Date(entry.rolledAt);
+            const values = entry.values;
 
             return (
               <li key={entry.id} className="history-item">
-                <span className="history-die">{dieLabel(entry.sides)}</span>
-                <strong className="history-value">{entry.value}</strong>
+                <span className={values ? 'history-die history-notation' : 'history-die'}>
+                  {rollNotation(entry.sides, values?.length ?? 1)}
+                </span>
+                <strong className="history-value">
+                  {values && <span className="visually-hidden">Soma: </span>}
+                  {entry.value}
+                </strong>
                 <time className="history-time" dateTime={rolledAt.toISOString()}>
                   {rolledAt.toLocaleTimeString('pt-BR', {
                     hour: '2-digit',
@@ -57,6 +85,7 @@ export function RollHistory({ entries, onClear, error }: RollHistoryProps) {
                     second: '2-digit',
                   })}
                 </time>
+                {values && <HistoryValues values={values} />}
               </li>
             );
           })}

@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { DiceSelector } from './components/DiceSelector';
+import { QuantitySelector } from './components/QuantitySelector';
 import { RollHistory } from './components/RollHistory';
 import { RollResult } from './components/RollResult';
-import { dieLabel, rollDie, type DieSides, type RandomSource, type Roll } from './lib/dice';
+import { rollDice, rollNotation, type DiceRoll, type DieSides, type RandomSource } from './lib/dice';
 import { loadHistory, addRoll, clearHistory } from './lib/history';
 
 interface AppProps {
@@ -12,11 +13,12 @@ interface AppProps {
 
 export function App({ random }: AppProps) {
   const [selected, setSelected] = useState<DieSides>(20);
-  const [roll, setRoll] = useState<Roll | null>(null);
+  const [count, setCount] = useState(1);
+  const [roll, setRoll] = useState<DiceRoll | null>(null);
   const [history, setHistory] = useState(loadHistory);
 
   function handleRoll() {
-    const result = rollDie(selected, random);
+    const result = rollDice(selected, count, random);
     setRoll(result);
     setHistory(addRoll(history.entries, result));
   }
@@ -31,8 +33,9 @@ export function App({ random }: AppProps) {
       <main className="layout">
         <div className="panel controls">
           <DiceSelector selected={selected} onSelect={setSelected} />
+          <QuantitySelector value={count} onChange={setCount} />
           <button type="button" className="roll-button" onClick={handleRoll}>
-            Rolar {dieLabel(selected)}
+            Rolar {rollNotation(selected, count)}
           </button>
         </div>
 
